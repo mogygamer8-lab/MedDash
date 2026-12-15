@@ -11,7 +11,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
@@ -19,7 +18,10 @@ jobs:
         run: |
           unzip -q MedDash-Offline-Source.zip -d proj
           sed -i 's/targetSdk 28/targetSdk 34/' proj/app/build.gradle
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - run: gradle assembleDebug
         working-directory: proj
       - uses: actions/upload-artifact@v4
